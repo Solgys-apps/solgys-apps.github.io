@@ -1468,7 +1468,12 @@ details.more[open] > summary::after{transform:translateY(2px) rotate(-135deg)}
             N("Ouverte depuis la barre du bas", "station.from_bar"), N("Ouverte depuis « Le meilleur choix pour toi »", "station.from_best_choice"),
             ["Temps moyen sur la fiche", C("screen.station") && S("screen.station") ? duration(S("screen.station") / C("screen.station")) : ""]])),
           group("Trajets", [["Trajets calculés", C("trip.ok") + C("trip.failed")], N("Trajets en échec", "trip.failed"), N("Trajets enregistrés", "trip.saved"),
-            N("Trajets rouverts", "trip.reopened"), N("Trajets terminés", "trip.finished"), N("Station choisie sur le trajet", "trip.stop_chosen")]),
+            N("Trajets rouverts", "trip.reopened"), N("Trajets terminés", "trip.finished"), N("Station choisie sur le trajet", "trip.stop_chosen"),
+            // Les boutons du trajet (version 1.9).
+            N("Barre du meilleur arrêt touchée", "trip.bar_tap"), N("Feuille de route ouverte", "trip.roadmap_open"),
+            N("« Itinéraire » touché", "trip.go"), N("« Arrivée » touchée", "trip.arrival"),
+            N("Ordre « Moins cher » choisi", "trip.order_cheapest"), N("Filtre « 24h/24 » choisi", "trip.filter_24h"),
+            N("Station moins chère mais trop loin touchée", "trip.far_stop"), N("Trajet modifié (crayon)", "trip.edit")]),
           group("Alertes", [N("Alertes créées", "tap.alert"), N("dont prix cible", "alert.target_price"), N("dont « bon moment »", "alert.good_moment_kind"), N("Alertes supprimées", "alert.deleted"),
             N("« Vérifier maintenant » touché", "alert.check_now"), N("Page Alertes ouverte", "alert.page")]),
           group("Favoris", [N("Favoris ajoutés", "tap.favorite"), N("Favoris retirés", "favorite.removed"), N("Limite gratuite atteinte", "favorite.limit"),
