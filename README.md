@@ -1,6 +1,6 @@
 # Solgys Apps — site public
 
-Site GitHub Pages de Solgys Apps : la page d’accueil et les pages publiques de **Jauge**, l’application iPhone de comparaison des prix des carburants et des bornes de recharge.
+Site GitHub Pages de Solgys Apps : la page d’accueil et les pages publiques de **Jauge**, l’application iPhone de comparaison des prix des carburants.
 
 ## Pages de Jauge
 
