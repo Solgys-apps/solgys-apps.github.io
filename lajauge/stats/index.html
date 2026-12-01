@@ -761,9 +761,9 @@ details.more[open] > summary::after{transform:translateY(2px) rotate(-135deg)}
     "one.funnel_pay one.funnel_success device.dark device.large_text " +
     "device.voiceover device.ipad perm.location_on perm.location_approx perm.location_off perm.notif_on perm.notif_off favorites.n0 " +
     "favorites.n1 favorites.n2_5 favorites.n6 vehicles.n1 vehicles.n2 ad.consent_personal ad.consent_limited ad.att_granted " +
-    "ad.att_denied install.fresh install.update install.restored backup.on notif.setting_bilan " +
+    "ad.att_denied install.fresh install.update install.restored backup.on notif.setting_bilan notif.setting_rank " +
     "widget.installed_fuel onboarding.step_city onboarding.step_search onboarding.step_reveal " +
-    "onboarding.step_notify first_steps.shown commute.shown").split(" "));
+    "onboarding.step_notify first_steps.shown commute.shown podium.shown").split(" "));
   const LABELS = {
     "app.open": "Ouvertures", "app.first_launch": "Nouvelles installations", "onboarding.completed": "Accueils terminés",
     "mode.fuel": "Ouvertures en mode carburant",
@@ -1291,8 +1291,15 @@ details.more[open] > summary::after{transform:translateY(2px) rotate(-135deg)}
         if (choice) body += mini("Ce qu’ils ont choisi") + choice + (tank ? pills([pill("Réservoir modifié " + fmtF(tank, true) + NB + "fois")]) : "");
         const asked = C("onboarding.step_notify");
         const answer = sharePills([{ l: "« Oui, me prévenir »", n: C("onboarding.notify_yes"), k: "ok" }, { l: "« Non merci »", n: C("onboarding.notify_no"), k: "wa" }]);
+        const alertMade = C("onboarding.notify_alert");
         if (asked) body += mini("« Voulez-vous être prévenu ? »") + (answer || '<p class="hint">—</p>') +
-          '<p class="note">Proposé à ' + fmtF(asked, true) + NB + "iPhone, après « Garder cette station ».</p>";
+          (alertMade ? pills([pill("Alerte de prix créée " + fmtF(alertMade, true) + NB + "fois", "ok")]) : "") +
+          '<p class="note">Proposé à ' + fmtF(asked, true) + NB + "iPhone, après le prix trouvé (avant la 1.8 : seulement après « Garder cette station »).</p>";
+        // The free alert offered once to who already has the app (26/11).
+        const offerSeen = C("alert_offer.seen");
+        if (offerSeen) body += mini("Alerte proposée à ceux qui ont déjà l’app") +
+          (sharePills([{ l: "« Oui, me prévenir »", n: C("alert_offer.yes"), k: "ok" }, { l: "« Non merci »", n: C("alert_offer.no"), k: "wa" }]) || '<p class="hint">—</p>') +
+          '<p class="note">Vue par ' + fmtF(offerSeen, true) + NB + "iPhone, une seule fois chacun, par-dessus la carte.</p>";
         const cityScreen = C("onboarding.step_city"), cityPicked = C("onboarding.city_picked");
         if (cityScreen) body += mini("« Dans quelle ville ? »") + pills([pill("Écran vu " + fmtF(cityScreen, true)), pill("Ville choisie " + fmtF(cityPicked, true), "ok")]);
         body += '<p class="note">' + fmtF(sought, true) + " " + pl(sought, "iPhone a lancé", "iPhone ont lancé") + " la recherche sur la période. Les écrans sont comptés une fois par iPhone et par jour ; les réponses, à chaque fois.</p>";
@@ -1339,7 +1346,7 @@ details.more[open] > summary::after{transform:translateY(2px) rotate(-135deg)}
 
       const drawer = C("one.offer_drawer");
       const origins = [["Historique des prix bloqué", C("one.offer_price_history")], ["Limite de favoris atteinte", C("one.offer_favorites")], ["Tendance bloquée", C("one.offer_trend")],
-        ["Bouton « sans publicité »", C("one.offer_ad_free")], ["Alertes", C("one.offer_alerts")], ["Tableau de bord", drawer], ["Trajet", C("one.offer_trips")], ["Widget", C("one.offer_widget")],
+        ["Bouton « sans publicité »", C("one.offer_ad_free")], ["Alertes", C("one.offer_alerts")], ["Tableau de bord", drawer], ["Trajet", C("one.offer_trips")], ["Widget", C("one.offer_widget")], ["Podium du mois", C("one.offer_podium")],
         ["Jauge ONE (autre)", Math.max(0, C("one.offer_membership") - drawer)]];
       const tot = origins.reduce((t, o) => t + o[1], 0);
       let want = mini("D’où vient l’envie");
@@ -1386,7 +1393,7 @@ details.more[open] > summary::after{transform:translateY(2px) rotate(-135deg)}
     /* Notifications */
     {
       const types = [["Prix cible atteint", "notif.open_target_price"], ["Bon moment (ONE)", "notif.open_good_moment"], ["Rupture d’un favori", "notif.open_shortage"],
-        ["Retour d’un carburant", "notif.open_restock"], ["Nouveau statut Jaugeur", "notif.open_rank"], ["Bilan du mois", "notif.open_monthly"], ["Conseil", "notif.open_info"],
+        ["Retour d’un carburant", "notif.open_restock"], ["Station fermée", "notif.open_closed"], ["Station rouverte", "notif.open_reopened"], ["Nouveau statut Jaugeur", "notif.open_rank"], ["Bilan du mois", "notif.open_monthly"], ["Podium du mois", "notif.open_podium"], ["Conseil", "notif.open_info"],
         ["Conseil départs", "notif.open_departure"], ["Vacances scolaires", "notif.open_holidays"], ["Alerte prévue sur l’iPhone", "notif.open_local"]];
       const vals = types.map((t) => C(t[1])), tot = sumArr(vals);
       let body;
@@ -1401,6 +1408,7 @@ details.more[open] > summary::after{transform:translateY(2px) rotate(-135deg)}
       const on = C("perm.notif_on"), off = C("perm.notif_off");
       const g1 = C("permission.notifications_granted"), d1 = C("permission.notifications_denied");
       body += mini("Réglages des iPhone") + pills([on + off ? pill("Notifications autorisées " + pct(on, on + off), "ok") : "", C("notif.setting_bilan") && pd ? pill("Bilan du mois activé " + pct(C("notif.setting_bilan"), pd) + " des utilisateurs", "ok") : "",
+        C("notif.setting_rank") ? pill("« Nouveau statut Jaugeur » activé : " + C("notif.setting_rank") + " jours-iPhone", "ok") : "",
         g1 + d1 ? pill("Première réponse : " + fmt(g1) + " " + pl(g1, "oui", "oui") + ", " + fmt(d1) + " non") : ""]);
       if (!(on + off) && !C("notif.setting_bilan") && !(g1 + d1)) body += '<p class="hint">Aucun réglage reçu sur la période.</p>';
       D.usage.push(card({ id: "notifications", title: "Notifications", hint: "Ouvertes sur l’iPhone, par type.", body }));
@@ -1469,10 +1477,15 @@ details.more[open] > summary::after{transform:translateY(2px) rotate(-135deg)}
             N("Mon bilan ouvert", "screen.my_report"), N("Notification du bilan acceptée", "bilan.notif_yes"), N("Notification du bilan refusée", "bilan.notif_no")]),
           group("Jaugeurs", [N("Prix confirmés", "tap.price_confirm"), N("Prix validés", "jaugeurs.retained"), N("Prix refusés", "jaugeurs.rejected"),
             N("Prix corrigés", "tap.price_correct"), N("Comptes Jaugeur créés", "jaugeurs.signup"), N("Comptes liés à Apple", "jaugeurs.linked_apple"),
+            N("Règles acceptées (1.8)", "jaugeurs.rules_accepted"), N("Signalements retirés (1.8)", "jaugeurs.report_withdrawn"),
+            N("Prix retirés (1.8)", "jaugeurs.price_withdrawn"), N("Profils Jaugeur supprimés (1.8)", "jaugeurs.profile_deleted"),
             N("Rupture signalée", "jaugeurs.report_shortage"), N("Carburant revenu signalé", "jaugeurs.report_available"), N("Station fermée signalée", "jaugeurs.report_closed"),
             N("Station ouverte signalée", "jaugeurs.report_open"), N("Autre problème signalé", "jaugeurs.report_other"), N("Envois en échec (contribution ou signalement)", "jaugeurs.error"), N("Trop loin de la station", "jaugeurs.too_far"),
             N("Nouveaux Éclaireurs", "jaugeurs.rank_scout"), N("Nouveaux Guides", "jaugeurs.rank_guide"), N("Nouveaux Piliers", "jaugeurs.rank_pillar"),
-            N("« Comment progresser » ouvert", "jaugeurs.progress")]),
+            N("« Comment progresser » ouvert", "jaugeurs.progress"),
+            N("Page Signaler ouverte (1.8)", "jaugeurs.report_page"), N("Lien « Horaires, services ou emplacement faux » touché (1.8)", "jaugeurs.issue_link"),
+            N("« Tous mes signalements » ouvert (1.8)", "jaugeurs.reports_all"), N("Mention « signalés faux » vue sur une fiche (1.8)", "jaugeurs.issue_note"),
+            N("« C’est vrai » sur place (1.8)", "jaugeurs.issue_yes"), N("« Ils sont bons » sur place (1.8)", "jaugeurs.issue_ok")]),
           group("Véhicules", [N("Véhicules ajoutés", "vehicles.add"), N("Véhicules modifiés", "vehicles.edit"), N("Véhicules supprimés", "vehicles.delete"),
             N("Véhicule changé", "vehicles.activate"), N("Mes véhicules ouvert", "vehicles.page"),
             N("Modèle renseigné ou changé", "vehicles.model"), N("Étapes franchies (10ᵉ plein, 1 000 km, 50 € économisés)", "vehicles.milestone"), share("Utilisateurs avec 2 véhicules ou plus", C("vehicles.n2"), pd)]),
@@ -1480,7 +1493,11 @@ details.more[open] > summary::after{transform:translateY(2px) rotate(-135deg)}
           group("Siri et raccourcis", [N("« Autour de moi »", "siri.nearby"), N("« Noter un plein »", "siri.fill_up"), N("« Planifier un trajet »", "siri.trip"),
             N("« Enregistrés »", "siri.saved"), N("« Mon bilan »", "siri.bilan"), N("Raccourci sur l’icône de l’app", "shortcut.icon")]),
           group("Sauvegarde iCloud", [share("Utilisateurs avec la sauvegarde", C("backup.on"), pd), N("Restaurations", "backup.restore"),
-            N("Erreurs de sauvegarde", "backup.error"), N("Page Sauvegarde ouverte", "backup.page")]),
+            N("Erreurs de sauvegarde (à chaque ouverture)", "backup.error"), N("Page Sauvegarde ouverte", "backup.page")]),
+          group("Sauvegarde « À vérifier » : iPhones par cause", [N("Stockage iCloud plein", "backup.attention_storage_full"),
+            N("Autre compte iCloud", "backup.attention_other_account"), N("Compte iCloud à confirmer", "backup.attention_account_check"),
+            N("iCloud coupé pour Jauge", "backup.attention_icloud_off"), N("iCloud limité (Temps d’écran, profil)", "backup.attention_restricted"),
+            N("Rien envoyé depuis 7 jours", "backup.attention_not_sent_7_days")], "Pas encore de mesure : arrive avec la version 1.8"),
           group("Réglages et aide", [N("Réglages ouverts", "screen.settings"), N("« Supprimer mes données » touché", "settings.data_delete"),
             N("Apparence changée", "appearance.changed"), share("Apparence sombre choisie", C("appearance.dark"), pd),
             share("Apparence claire choisie", C("appearance.light"), pd), share("Apparence automatique", C("appearance.automatic"), pd),
@@ -1489,6 +1506,11 @@ details.more[open] > summary::after{transform:translateY(2px) rotate(-135deg)}
           group("Trajet domicile-travail", [N("Ligne affichée sur le tableau de bord", "commute.shown"), N("Ligne touchée", "commute.tap"),
             N("Itinéraire lancé", "commute.go"), N("Page Trajet ouverte", "commute.trip_page"), N("Offre Jauge ONE ouverte", "commute.offer"),
             N("Adresses enregistrées", "commute.set"), N("Adresses retirées", "commute.removed")], "Pas encore de mesure : arrive avec la version 1.8"),
+          group("Podium du mois", [share("Utilisateurs qui voient le podium", C("podium.shown"), pd), N("Classement ouvert", "podium.open"),
+            N("« Tout le classement » touché (sans Jauge ONE)", "podium.one_tap"), N("Page Jauge ONE ouverte depuis le classement", "one.offer_podium"),
+            N("« Voir avec une courte vidéo » touché", "podium.video_tap"), N("Vidéo regardée : classement débloqué", "podium.video_reward"), N("Pas de vidéo disponible", "podium.video_unavailable"),
+            N("Podium partagé", "podium.share"), N("Ouvert depuis la notification du 1er", "notif.open_podium"),
+            N("« Ma position » touché", "podium.position_tap"), N("Podium refait pour une autre ville", "podium.position_moved")], "Pas encore de mesure : arrive avec la version qui contient le podium"),
           group("Budget", [N("Budget fixé ou modifié", "budget.set"), N("Alerte « 80 % du budget » envoyée", "budget.alert80"),
             N("Budget dépassé", "budget.over")], "Pas encore de budget fixé sur la période"),
           group("Entretien", [N("Rappels ajoutés", "upkeep.add"), N("dont par date", "upkeep.by_date"), N("dont par kilométrage", "upkeep.by_km"),
@@ -1496,6 +1518,19 @@ details.more[open] > summary::after{transform:translateY(2px) rotate(-135deg)}
           group("Tableau de bord", [N("Plein ajouté depuis le tableau", "dash.add_fill"), N("« Y aller » touché", "dash.go"),
             N("Ligne « bon moment » affichée", "dash.good_moment_shown"), N("Ligne « bon moment » touchée", "dash.good_moment_tap"),
             N("À-faire ouvert", "dash.todo_open"), N("À-faire écarté", "dash.todo_dismiss")]),
+          group("Conseils au bon moment", [
+            N("Fiche de station (étoile et cloche) : vu", "tip.seen_station_sheet"), N("Fiche de station (étoile et cloche) : « Compris »", "tip.ok_station_sheet"),
+            N("Premier plein comparé : vu", "tip.seen_first_fill"), N("Premier plein comparé : « Compris »", "tip.ok_first_fill"),
+            N("Sur place : « Le prix est bon » : vu", "tip.seen_on_site"), N("Sur place : « Le prix est bon » : « Compris »", "tip.ok_on_site"),
+            N("Notifications coupées : vu", "tip.seen_notifications_off"), N("Notifications coupées : « Compris »", "tip.ok_notifications_off"),
+            N("Podium du mois : vu", "tip.seen_podium"), N("Podium du mois : « Compris »", "tip.ok_podium"),
+            N("Liste de la fiche du bas : vu", "tip.seen_list_pull"), N("Liste de la fiche du bas : « Compris »", "tip.ok_list_pull")], "Pas encore de mesure : arrive avec la version qui contient les conseils"),
+          group("Carte Jauge ONE du tableau de bord", [
+            N("Phrase « trajet » : carte vue (iPhone par jour)", "one.card_route"), N("Phrase « trajet » : touchée", "one.card_tap_route"),
+            N("Phrase « alerte » : carte vue (iPhone par jour)", "one.card_alert"), N("Phrase « alerte » : touchée", "one.card_tap_alert"),
+            N("Phrase « budget » : carte vue (iPhone par jour)", "one.card_budget"), N("Phrase « budget » : touchée", "one.card_tap_budget"),
+            N("Phrase « favoris » : carte vue (iPhone par jour)", "one.card_favorites"), N("Phrase « favoris » : touchée", "one.card_tap_favorites"),
+            N("Phrase « bon moment » : carte vue (iPhone par jour)", "one.card_moment"), N("Phrase « bon moment » : touchée", "one.card_tap_moment")], "Pas encore de mesure : arrive avec la version qui contient le tableau allégé"),
           group("Achats Jauge ONE qui n’aboutissent pas", [N("Achat en attente (accord Apple)", "one.purchase_pending"),
             N("Achat reçu mais non vérifié", "one.purchase_unverified"), N("Restauration en attente", "one.restore_pending")],
             "Rien sur la période : compteurs de la prochaine version"),
