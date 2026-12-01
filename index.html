@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Solgys Apps — Jauge, assistance et confidentialité</title>
-  <meta name="description" content="Jauge, l’application de Solgys Apps, avec ses pages d’assistance et de confidentialité.">
+  <title>Jauge – Prix Carburant : le plein moins cher</title>
+  <meta name="description" content="Jauge compare les prix officiels des stations autour de vous, vous montre où faire le plein moins cher et vous dit quand c’est le bon moment. Application iPhone gratuite, sans compte.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#F7F4EE" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#14120F" media="(prefers-color-scheme: dark)">
@@ -14,8 +14,8 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="Solgys Apps">
-  <meta property="og:title" content="Solgys Apps — Jauge, assistance et confidentialité">
-  <meta property="og:description" content="Jauge, l’application de Solgys Apps, avec ses pages d’assistance et de confidentialité.">
+  <meta property="og:title" content="Jauge – Prix Carburant : le plein moins cher">
+  <meta property="og:description" content="Jauge compare les prix officiels des stations autour de vous, vous montre où faire le plein moins cher et vous dit quand c’est le bon moment.">
   <meta property="og:url" content="https://solgys-apps.github.io/">
   <meta property="og:image" content="https://solgys-apps.github.io/assets/og/solgys.png">
   <meta property="og:image:width" content="1200">
@@ -27,79 +27,219 @@
     @font-face{font-family:"Inter";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/inter-latin-400-normal.woff2) format("woff2")}
     @font-face{font-family:"Inter";font-weight:600;font-style:normal;font-display:swap;src:url(assets/fonts/inter-latin-600-normal.woff2) format("woff2")}
     @font-face{font-family:"Inter";font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/inter-latin-700-normal.woff2) format("woff2")}
-    :root{color-scheme:light dark;--bg:#F7F4EE;--ink:#14213D;--mut:#5B5F6B;--eyebrow:#6E6453;--line:#E7E2D6;--soft:#EDE8DB;--soft-ink:#5F5842;
+    :root{color-scheme:light dark;--bg:#F7F4EE;--ink:#14213D;--mut:#5B5F6B;--eyebrow:#6E6453;--line:#E7E2D6;--card:#FFFFFF;--text:#3B4252;
+      --navy:#0B1F44;--gold:#FFC629;--gold-soft:#FFF1C2;--prem:#7A5800;--btn:#14213D;--btn-ink:#FFFFFF;--shadow:rgba(20,33,61,.06);--shot:rgba(11,31,68,.28);
       --serif:"Fraunces",Georgia,"Times New Roman",serif;--sans:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif}
-    @media(prefers-color-scheme:dark){:root{--bg:#14120F;--ink:#F3EFE6;--mut:#B4AE9F;--eyebrow:#B0A58F;--line:#2B2720;--soft:#2A261F;--soft-ink:#CFC7B2}}
+    @media(prefers-color-scheme:dark){:root{--bg:#14120F;--ink:#F3EFE6;--mut:#B4AE9F;--eyebrow:#B0A58F;--line:#2B2720;--card:#1D1A15;--text:#CFC7B2;
+      --gold-soft:#3A2F0E;--prem:#FFD866;--btn:#FFC629;--btn-ink:#0B1F44;--shadow:rgba(0,0,0,.3);--shot:rgba(0,0,0,.5)}}
     *{box-sizing:border-box}
     html{-webkit-text-size-adjust:100%}
     body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55}
-    .wrap{max-width:920px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
-    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
     a{color:inherit}
-    a:focus-visible,[tabindex]:focus-visible{outline:3px solid #3B82F6;outline-offset:3px;border-radius:6px}
-    .top{display:flex;align-items:center;gap:9px;padding-top:max(26px,env(safe-area-inset-top,0px));font-weight:700;font-size:15px;letter-spacing:-.01em}
-    .dot{width:11px;height:11px;border-radius:50%;background:var(--ink)}
-    .hero{padding:clamp(40px,9vw,88px) 0 clamp(28px,6vw,52px)}
+    a:focus-visible{outline:3px solid #3B82F6;outline-offset:3px;border-radius:8px}
+    img{max-width:100%}
+    .wrap{max-width:1088px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+    /* barre du haut */
+    .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:max(18px,env(safe-area-inset-top,0px));padding-bottom:18px}
+    .wm{display:inline-block;line-height:0}
+    .wm img{display:block;height:38px;width:auto}
+    @media(prefers-color-scheme:dark){.wm{background:#fff;border-radius:12px;padding:5px 12px}}
+    .nav{display:flex;align-items:center;gap:6px 22px;font-weight:600;font-size:14.5px}
+    .nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+    .nav .get{min-height:40px;padding:0 17px;border-radius:99px;background:var(--btn);color:var(--btn-ink);font-weight:700}
+    /* accroche */
+    .hero{display:grid;grid-template-columns:1.08fr .92fr;gap:48px;align-items:center;padding:34px 0 60px}
+    .hero>*,.feat>*,.one>*{min-width:0}
     .eyebrow{margin:0 0 14px;font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--eyebrow)}
-    h1{margin:0 0 16px;max-width:15ch;font:500 clamp(38px,8.4vw,68px)/1.03 var(--serif);letter-spacing:-.025em;text-wrap:balance}
-    .lead{margin:0;max-width:44ch;color:var(--mut);font-size:clamp(16px,2.4vw,19px)}
-    .app{position:relative;margin:0 0 16px;border-radius:28px;padding:clamp(22px,4vw,40px)}
-    .app .cta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
-    .pill{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:99px;font-weight:700;font-size:15px;text-decoration:none}
-    .lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:4px}
-    /* Jauge */
-    .jauge{background:#fff;color:#14213D;border:1px solid #E7E2D6;box-shadow:0 12px 34px rgba(20,33,61,.07);overflow:hidden}
-    .jauge .wm{display:block;width:clamp(150px,34vw,200px);height:auto;margin:0 0 8px}
-    .jauge .tag{margin:0 0 18px;font:500 clamp(21px,4.4vw,28px)/1.2 var(--serif);letter-spacing:-.01em}
-    .jauge ul{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:12px;max-width:52ch}
-    .jauge li{display:grid;grid-template-columns:20px 1fr;gap:12px;font-size:15px;color:#3B4252}
-    .jauge li i{width:20px;height:20px;margin-top:2px;border-radius:50%;background:#FFF1C2;border:2px solid #FFC629}
-    .jauge .pill.store{background:#14213D;color:#fff}
-    .jauge .lnk{color:#14213D}
-    .shots{display:flex;gap:12px;margin:26px calc(-1 * clamp(22px,4vw,40px)) 0;padding:6px clamp(22px,4vw,40px) 8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-    .shots::-webkit-scrollbar{display:none}
-    .shots img{display:block;flex:none;width:min(54vw,190px);height:auto;border-radius:20px;scroll-snap-align:start;box-shadow:0 10px 26px rgba(11,31,68,.2)}
-    @media(min-width:760px){.shots{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible;margin:30px 0 0;padding:0}.shots img{width:100%}}
-    footer{padding:26px 0 max(40px,env(safe-area-inset-bottom,0px));color:var(--mut);font-size:13px}
-    footer a{color:var(--ink);font-weight:600}
-    .sep{display:block;height:0}
+    h1{margin:0 0 18px;font:500 clamp(40px,6vw,64px)/1.04 var(--serif);letter-spacing:-.025em;text-wrap:balance}
+    .lead{margin:0 0 26px;max-width:46ch;color:var(--mut);font-size:clamp(17px,1.9vw,19px)}
+    .cta{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap}
+    .badge{display:inline-block;line-height:0;border-radius:10px}
+    .badge img{display:block;height:54px;width:auto}
+    .cta small{color:var(--mut);font-size:14px}
+    .proofs{display:flex;flex-wrap:wrap;gap:10px 20px;margin:28px 0 0;padding:0;list-style:none;font-weight:600;font-size:14.5px}
+    .proofs li{display:flex;align-items:center;gap:9px}
+    .proofs i,.grid6 i{flex:none;border-radius:50%;background:var(--gold-soft);border:2px solid var(--gold)}
+    .proofs i{width:16px;height:16px}
+    .shot{justify-self:center;display:block;width:min(100%,330px);height:auto;border-radius:30px;box-shadow:0 26px 60px var(--shot)}
+    /* atouts */
+    h2{margin:0 0 10px;font:500 clamp(28px,3.8vw,38px)/1.12 var(--serif);letter-spacing:-.02em;text-wrap:balance}
+    .sub{margin:0 0 30px;max-width:56ch;color:var(--mut);font-size:17px}
+    .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding-bottom:64px}
+    .feat{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:16px 16px 20px;box-shadow:0 12px 34px var(--shadow)}
+    .feat img{display:block;width:100%;height:auto;border-radius:18px}
+    .tagl{display:inline-block;margin:16px 0 6px;font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--eyebrow)}
+    .tagl.prem{color:var(--prem);background:var(--gold-soft);border-radius:99px;padding:3px 9px}
+    .feat h3{margin:0 0 6px;font:500 21px/1.2 var(--serif)}
+    .feat p{margin:0;color:var(--text);font-size:15px}
+    /* confiance */
+    .band{background:var(--navy);color:#fff}
+    .band .wrap{padding-top:58px;padding-bottom:58px}
+    .band h2{color:#fff}
+    .band .sub{color:#C9D3EA}
+    .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+    .cols h3{margin:0 0 6px;font:600 17px/1.3 var(--sans);color:var(--gold)}
+    .cols p{margin:0;color:#DDE4F3;font-size:15px}
+    /* le reste */
+    .also{padding:60px 0 20px}
+    .grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 26px;margin:0;padding:0;list-style:none}
+    .grid6 li{display:grid;grid-template-columns:20px 1fr;gap:12px;font-size:15px;color:var(--text)}
+    .grid6 i{width:20px;height:20px;margin-top:2px}
+    .grid6 b{color:var(--ink)}
+    /* Jauge ONE */
+    .one{margin:40px 0 0;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:34px;display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center;box-shadow:0 12px 34px var(--shadow)}
+    .one .eyebrow{margin-bottom:8px}
+    .one h2{font-size:clamp(26px,3vw,30px)}
+    .one p{margin:0;color:var(--mut)}
+    .one .price{margin-top:14px;font-size:14px}
+    .one ul{margin:0;padding:0;list-style:none;display:grid;gap:9px;font-size:15px;color:var(--text)}
+    .one li{display:grid;grid-template-columns:18px 1fr;gap:10px}
+    .one li::before{content:"";width:9px;height:9px;margin-top:8px;border-radius:50%;background:var(--gold)}
+    /* fin */
+    .final{text-align:center;padding:64px 0 28px}
+    .final h2{margin-bottom:22px}
+    footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 20px;margin-top:34px;padding:18px 0 max(40px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);color:var(--mut);font-size:13px}
+    footer p{margin:0;max-width:60ch}
+    footer nav{display:flex;flex-wrap:wrap;gap:0 18px}
+    footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;text-underline-offset:4px}
+    @media(max-width:760px){
+      .wrap{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+      .nav a:not(.get){display:none}
+      .wm img{height:32px}
+      .hero{grid-template-columns:1fr;gap:30px;padding:18px 0 44px}
+      .shot{width:76%}
+      .feats,.cols,.grid6,.one{grid-template-columns:1fr}
+      .feat{display:grid;grid-template-columns:42% 1fr;gap:16px;align-items:center;padding:14px}
+      .tagl{margin-top:0}
+      .band .wrap{padding-top:46px;padding-bottom:46px}
+      .also{padding-top:48px}
+      .one{padding:24px;gap:20px}
+      .final{padding-top:52px}
+    }
+    @media(max-width:360px){.feat{grid-template-columns:38% 1fr;gap:12px}.feat h3{font-size:19px}}
   </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><span class="dot" aria-hidden="true"></span>solgys.apps</div>
-
-  <header class="hero">
-    <p class="eyebrow">Solgys Apps</p>
-    <h1>Une app simple, pour mieux décider.</h1>
-    <p class="lead">Une application iPhone, conçue avec soin. Retrouvez ici ses pages d’assistance et de confidentialité.</p>
+  <header class="top">
+    <a class="wm" href="./" aria-label="Jauge, accueil"><img src="lajauge/brand-wordmark.png" width="660" height="235" alt="Jauge"></a>
+    <nav class="nav" aria-label="Navigation">
+      <a href="lajauge/support/">Assistance</a>
+      <a href="lajauge/privacy/">Confidentialité</a>
+      <a class="get" href="https://apps.apple.com/fr/app/jauge-prix-carburant/id6819886839" aria-label="Télécharger Jauge dans l’App Store">Télécharger</a>
+    </nav>
   </header>
+</div>
 
-  <main>
-    <article class="app jauge" aria-labelledby="jauge-title">
-      <h2 id="jauge-title" class="sr-only">Jauge</h2>
-      <img class="wm" src="lajauge/brand-wordmark.png" alt="Jauge" width="330" height="117">
-      <p class="tag">Le plein de bonnes décisions.</p>
-      <ul>
-        <li><i aria-hidden="true"></i><span>Le carburant le moins cher près de vous, d’après les prix publiés par l’État.</span></li>
-        <li><i aria-hidden="true"></i><span>Jamais un vieux prix en tête : au-delà de 24 h, un prix est mis à part.</span></li>
-        <li><i aria-hidden="true"></i><span>Une application française, sans compte à créer.</span></li>
-      </ul>
+<main>
+<div class="wrap">
+  <section class="hero" aria-labelledby="accroche">
+    <div>
+      <p class="eyebrow">Application iPhone · France</p>
+      <h1 id="accroche">Le plein de bonnes décisions.</h1>
+      <p class="lead">Jauge compare les prix officiels des stations autour de vous, vous montre où faire le plein moins cher et vous dit quand c’est le bon moment.</p>
       <div class="cta">
-        <a class="pill store" href="https://apps.apple.com/fr/app/jauge-prix-carburant/id6819886839" aria-label="Télécharger Jauge dans l’App Store">Télécharger dans l’App Store</a>
-        <a class="lnk" href="lajauge/support/" aria-label="Assistance Jauge">Assistance</a>
-        <a class="lnk" href="lajauge/privacy/" aria-label="Politique de confidentialité de Jauge">Confidentialité</a>
+        <a class="badge" href="https://apps.apple.com/fr/app/jauge-prix-carburant/id6819886839"><img src="assets/app-store-badge-fr.svg" width="171" height="54" alt="Télécharger Jauge dans l’App Store"></a>
+        <small>Gratuit · iPhone et CarPlay</small>
       </div>
-      <div class="shots" tabindex="0" role="region" aria-label="Captures d’écran de Jauge">
-        <img src="lajauge/screens/le-bon-prix.jpg" srcset="lajauge/screens/le-bon-prix.jpg 360w, lajauge/screens/le-bon-prix@2x.jpg 720w" sizes="(min-width:760px) 22vw, 54vw" width="360" height="782" alt="Jauge : le bon prix, près de vous, avec les prix du carburant sur la carte" loading="lazy" decoding="async">
-        <img src="lajauge/screens/le-conseil.jpg" srcset="lajauge/screens/le-conseil.jpg 360w, lajauge/screens/le-conseil@2x.jpg 720w" sizes="(min-width:760px) 22vw, 54vw" width="360" height="782" alt="Jauge : un conseil qui rapporte, la station qui fait le plus économiser sur votre plein" loading="lazy" decoding="async">
-        <img src="lajauge/screens/le-bon-moment.jpg" srcset="lajauge/screens/le-bon-moment.jpg 360w, lajauge/screens/le-bon-moment@2x.jpg 720w" sizes="(min-width:760px) 22vw, 54vw" width="360" height="782" alt="Jauge : le bon moment pour faire le plein, avec une notification quand le prix baisse" loading="lazy" decoding="async">
-        <img src="lajauge/screens/le-meilleur-arret.jpg" srcset="lajauge/screens/le-meilleur-arret.jpg 360w, lajauge/screens/le-meilleur-arret@2x.jpg 720w" sizes="(min-width:760px) 22vw, 54vw" width="360" height="782" alt="Jauge : le meilleur arrêt sur votre trajet, détour compris" loading="lazy" decoding="async">
-      </div>
-    </article>
-  </main>
+      <ul class="proofs">
+        <li><i aria-hidden="true"></i>Prix officiels de l’État</li>
+        <li><i aria-hidden="true"></i>Sans compte</li>
+        <li><i aria-hidden="true"></i>Application française</li>
+      </ul>
+    </div>
+    <img class="shot" src="lajauge/screens/le-bon-prix.jpg" srcset="lajauge/screens/le-bon-prix.jpg 360w, lajauge/screens/le-bon-prix@2x.jpg 720w" sizes="(min-width:761px) 330px, 76vw" width="360" height="782" alt="Jauge : le bon prix, près de vous, avec les prix du carburant sur la carte" fetchpriority="high" decoding="async">
+  </section>
 
-  <footer>© 2026 Solgys Apps · <a href="mailto:solgys.apps@gmail.com">solgys.apps@gmail.com</a></footer>
+  <section aria-labelledby="atouts">
+    <h2 id="atouts">Moins cher, à chaque plein.</h2>
+    <p class="sub">Quelques centimes par litre, plein après plein, ça finit par compter.</p>
+    <div class="feats">
+      <article class="feat">
+        <img src="lajauge/screens/le-conseil.jpg" srcset="lajauge/screens/le-conseil.jpg 360w, lajauge/screens/le-conseil@2x.jpg 720w" sizes="(min-width:761px) 300px, 38vw" width="360" height="782" alt="Jauge : un conseil qui rapporte, la station qui fait le plus économiser sur votre plein" loading="lazy" decoding="async">
+        <div>
+          <span class="tagl">Gratuit</span>
+          <h3>Un conseil qui rapporte</h3>
+          <p>La station qui fait le plus économiser sur votre plein, route comprise.</p>
+        </div>
+      </article>
+      <article class="feat">
+        <img src="lajauge/screens/le-bon-moment.jpg" srcset="lajauge/screens/le-bon-moment.jpg 360w, lajauge/screens/le-bon-moment@2x.jpg 720w" sizes="(min-width:761px) 300px, 38vw" width="360" height="782" alt="Jauge : le bon moment pour faire le plein, avec une notification quand le prix baisse" loading="lazy" decoding="async">
+        <div>
+          <span class="tagl prem">Jauge ONE</span>
+          <h3>Le bon moment pour faire le plein</h3>
+          <p>Le prix du jour comparé à sa moyenne du mois, et une alerte quand c’est le bon moment.</p>
+        </div>
+      </article>
+      <article class="feat">
+        <img src="lajauge/screens/le-meilleur-arret.jpg" srcset="lajauge/screens/le-meilleur-arret.jpg 360w, lajauge/screens/le-meilleur-arret@2x.jpg 720w" sizes="(min-width:761px) 300px, 38vw" width="360" height="782" alt="Jauge : le meilleur arrêt sur votre trajet, détour compris" loading="lazy" decoding="async">
+        <div>
+          <span class="tagl prem">Jauge ONE</span>
+          <h3>Le meilleur arrêt sur votre trajet</h3>
+          <p>La station la moins chère sur votre route, détour compris.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+</div>
+
+<section class="band" aria-labelledby="confiance">
+  <div class="wrap">
+    <h2 id="confiance">Des prix sur lesquels compter.</h2>
+    <p class="sub">Jauge n’invente rien : elle montre d’où vient chaque prix, et son âge.</p>
+    <div class="cols">
+      <div><h3>Les prix officiels</h3><p>Gazole, E10, SP95, SP98, E85 et GPL : les prix publiés par l’État.</p></div>
+      <div><h3>Jamais un vieux prix en tête</h3><p>Au-delà de 24 h, un prix est mis à part et affiche son âge.</p></div>
+      <div><h3>Vérifiés sur place</h3><p>À la station, les Jaugeurs confirment ou corrigent le prix affiché.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="also" aria-labelledby="reste">
+    <h2 id="reste">Et tout le reste.</h2>
+    <p class="sub">Tout cela est gratuit.</p>
+    <ul class="grid6">
+      <li><i aria-hidden="true"></i><span><b>Une alerte de prix offerte.</b> Jauge vous prévient, même app fermée.</span></li>
+      <li><i aria-hidden="true"></i><span><b>Mon bilan.</b> Ajoutez un plein, Jauge estime votre économie.</span></li>
+      <li><i aria-hidden="true"></i><span><b>Le podium du mois.</b> Les stations les moins chères autour de vous.</span></li>
+      <li><i aria-hidden="true"></i><span><b>CarPlay.</b> Les stations, vos favoris et votre trajet dans la voiture.</span></li>
+      <li><i aria-hidden="true"></i><span><b>Le widget.</b> Le moins cher de vos favoris sur l’écran d’accueil.</span></li>
+      <li><i aria-hidden="true"></i><span><b>Ruptures.</b> Prévenu quand votre carburant manque dans un favori.</span></li>
+    </ul>
+
+    <div class="one">
+      <div>
+        <p class="eyebrow">Jauge ONE</p>
+        <h2>L’essentiel est gratuit. Jauge ONE va plus loin.</h2>
+        <p class="price">1,99 € par mois ou 12,99 € par an, avec 7 jours d’essai gratuit sur la formule annuelle.</p>
+      </div>
+      <ul>
+        <li>Favoris et alertes illimités</li>
+        <li>Le bon moment et 90 jours d’historique des prix</li>
+        <li>Le meilleur arrêt sur vos trajets</li>
+        <li>Mon bilan complet et les rappels d’entretien</li>
+        <li>Aucune publicité</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="fin">
+    <h2 id="fin">Prêt pour votre prochain plein ?</h2>
+    <a class="badge" href="https://apps.apple.com/fr/app/jauge-prix-carburant/id6819886839"><img src="assets/app-store-badge-fr.svg" width="171" height="54" alt="Télécharger Jauge dans l’App Store" loading="lazy"></a>
+  </section>
+</div>
+</main>
+
+<div class="wrap">
+  <footer>
+    <p>© 2026 Solgys Apps. Jauge couvre la France. Seul le prix affiché à la pompe fait foi. Aucun partenariat avec les enseignes.</p>
+    <nav aria-label="Liens utiles">
+      <a href="lajauge/support/">Assistance</a>
+      <a href="lajauge/privacy/">Confidentialité</a>
+      <a href="lajauge/support/#contact">Contact</a>
+    </nav>
+  </footer>
 </div>
 </body>
 </html>
