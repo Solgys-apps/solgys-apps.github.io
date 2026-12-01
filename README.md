@@ -2,6 +2,10 @@
 
 Site GitHub Pages de Solgys Apps : la page d’accueil et les pages publiques de **Jauge**, l’application iPhone de comparaison des prix des carburants.
 
+## Page d’accueil
+
+`index.html` présente Jauge : l’accroche, le badge officiel de l’App Store (`assets/app-store-badge-fr.svg`, le même fichier que dans l’application), les atouts avec les visuels de l’App Store, les fonctions gratuites et Jauge ONE. Ses textes reprennent la description de l’App Store : à relire à chaque nouvelle version (prix, fonctions gratuites ou payantes).
+
 ## Pages de Jauge
 
 - Assistance : <https://solgys-apps.github.io/lajauge/support/>
