@@ -812,6 +812,29 @@ details.more[open] > summary::after{transform:translateY(2px) rotate(-135deg)}
   // Counts come from the series (sum over the days with data); totals as a fallback.
   function sumArr(a) { return (a || []).reduce((t, v) => t + (v == null ? 0 : Number(v) || 0), 0); }
   function cnt(r, m) { const s = r && r.app.series && r.app.series[m]; return s && Array.isArray(s.count) ? sumArr(s.count) : count(r && r.app.totals, m); }
+  // « Plus grosse perte » on the first launch, along the whole path: welcome, fuel, place, (town), search,
+  // result, « Voulez-vous être prévenu ? », done. Each screen loses who saw it without going further. Versions
+  // before the new introduction go straight from the place to the end: what falls between the place and the
+  // end, less the losses found on the new screens, is lost on the place question. C(metric) gives a count.
+  function firstLaunchLoss(C) {
+    const reached = [C("onboarding.step_welcome"), C("onboarding.step_fuel") + C("onboarding.step_arrival"), C("onboarding.step_location"), C("onboarding.step_full")];
+    // No screen is reached by more iPhone than the one before it.
+    const vals = reached.map((v, i) => Math.min.apply(null, reached.slice(0, i + 1)));
+    const b0 = vals[0];
+    if (!b0) return { vals, worst: null };
+    const pos = (n) => Math.max(0, n);
+    const sought = C("onboarding.step_search"), shown = Math.min(sought, C("onboarding.step_reveal"));
+    const fresh = [
+      ["Dans quelle ville ?", pos(C("onboarding.step_city") - C("onboarding.city_picked"))],
+      ["Recherche lancée", pos(sought - shown - C("onboarding.search_skip") - C("onboarding.search_timeout"))],
+      ["Résultat affiché", pos(shown - C("onboarding.reveal_keep") - C("onboarding.reveal_map"))],
+      ["Voulez-vous être prévenu ?", pos(C("onboarding.step_notify") - C("onboarding.notify_yes") - C("onboarding.notify_no"))]];
+    const losses = [["Bienvenue", vals[0] - vals[1]], ["Question carburant", vals[1] - vals[2]],
+      ["Question lieu", pos(vals[2] - vals[3] - fresh.reduce((t, x) => t + x[1], 0))]].concat(fresh);
+    let worst = null;
+    for (const x of losses) { const d = x[1] * 100 / b0; if (Math.round(d) >= 1 && (!worst || d > worst.d)) worst = { name: x[0], d }; }
+    return { vals, worst: worst && { name: worst.name, points: Math.round(worst.d) } };
+  }
   function sec(r, m) { const s = r && r.app.series && r.app.series[m]; return s && Array.isArray(s.seconds) ? sumArr(s.seconds) : secs(r && r.app.totals, m); }
   // A flag total under 5 for the whole period shows « < 5 ».
   function small(n) { return n > 0 && n < 5; }
@@ -1253,18 +1276,13 @@ details.more[open] > summary::after{transform:translateY(2px) rotate(-135deg)}
       // fuel question, so it stands for it.
       const restored = C("onboarding.step_arrival");
       const names = ["Bienvenue", "Question carburant", "Question lieu", "Accueil terminé"];
-      const reached = [C("onboarding.step_welcome"), C("onboarding.step_fuel") + restored, C("onboarding.step_location"), C("onboarding.step_full")];
-      // No screen is reached by more iPhone than the one before it.
-      const vals = reached.map((v, i) => Math.min.apply(null, reached.slice(0, i + 1)));
+      const fl = firstLaunchLoss(C), vals = fl.vals;
       const b0 = vals[0];
       let body;
       if (!b0) body = later(LATER_APP) + (C("app.first_launch") ? '<p class="note">' + nw(C("onboarding.completed"), "accueil terminé", "accueils terminés") + " sur " + nw(C("app.first_launch"), "installation", "installations") + " (mesure d’avant).</p>" : "");
       else {
         body = '<div class="funnel">' + names.map((n, i) => '<div class="fn"><span>' + n + '</span><span class="bar" aria-hidden="true"><i style="width:' + Math.min(100, vals[i] * 100 / b0).toFixed(1) + '%"></i></span><span class="pct" title="' + fmtF(vals[i], true) + '">' + pct0(vals[i] / b0) + "</span></div>").join("") + "</div>";
-        let worst = -1, drop = 0;
-        for (let i = 1; i < vals.length; i++) { const d = (vals[i - 1] - vals[i]) * 100 / b0; if (d > drop) { drop = d; worst = i; } }
-        // The loss belongs to the screen seen without going further: the one before the line that falls.
-        if (worst > 0 && Math.round(drop) >= 1) body += '<div class="drop">Plus grosse perte : sur l’écran « ' + names[worst - 1] + " », quitté sans aller plus loin (−" + Math.round(drop) + NB + "points).</div>";
+        if (fl.worst) body += '<div class="drop">Plus grosse perte : sur l’écran « ' + fl.worst.name + " », quitté sans aller plus loin (−" + fl.worst.points + NB + "points).</div>";
         body += '<p class="note">' + fmtF(b0, true) + " " + pl(b0, "iPhone a vu", "iPhone ont vu") + " l’écran de bienvenue sur la période. Chaque ligne compte un écran affiché, une fois par iPhone et par jour ; la dernière, la réponse à la dernière question." +
           (restored ? " Sauvegarde iCloud retrouvée sur " + fmtF(restored, true) + NB + "iPhone : " + pl(restored, "il saute", "ils sautent") + " la question du carburant." : "") + "</p>";
       }
