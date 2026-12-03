@@ -97,6 +97,21 @@
     });
   }
 
+  // L’enseigne d’une station : ctx.b[id] donne sa place dans ctx.brands = [[nom, fichier du logo]].
+  function brander(ctx) {
+    var marks = ctx.brands || [], of = ctx.b || {}, base = ctx.lg || "";
+    return function (st) {
+      var m = marks[of[st.id]];
+      return m ? { n: m[0], src: m[1] ? base + m[1] : "" } : null;
+    };
+  }
+  var PUMP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3 20h12M6.5 8h5v3.5h-5zM14 11h1.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V9l-2.5-2.5"/></svg>';
+  function logo(b) {
+    return '<span class="jp-logo">' + (b && b.src ? '<img src="' + esc(b.src) + '" alt="" width="34" height="34" loading="lazy">' : PUMP) + "</span>";
+  }
+  // « TotalEnergies, 243 avenue de la Marne » ou, sans enseigne, l’adresse seule.
+  function label(st, b) { return (b ? b.n + (st.a ? ", " : "") : "") + (st.a || (b ? "" : "station")); }
+
   function chips(S, on) {
     var h = '<div class="jp-chips" role="group" aria-label="Classer par carburant">';
     FUELS.forEach(function (f) {
@@ -105,7 +120,8 @@
     return h + "</div>";
   }
   // Une station : adresse, prix de chaque carburant, itinéraire.
-  // opt.S : les statistiques qui disent quel prix est le moins cher ; opt.town(st) : la ville à écrire.
+  // opt.S : les statistiques qui disent quel prix est le moins cher ; opt.town(st) : la ville à écrire ;
+  // opt.brand(st) : l’enseigne, si elle est connue.
   function row(st, on, opt) {
     var dates = [], data = "", pills = "";
     FUELS.forEach(function (f) {
@@ -120,23 +136,27 @@
     var lo = Math.min.apply(null, dates), hi = Math.max.apply(null, dates);
     var when = dateShort(lo) === dateShort(hi) ? "relevé le " + dateShort(hi) : "relevés du " + dateShort(lo) + " au " + dateShort(hi);
     var town = opt.town ? opt.town(st) : esc(st.cp + " " + st.v);
-    return '<li class="jp-st"' + data + '><div class="jp-ad"><b>' + esc(st.a || "Station-service") + "</b><span>" + town +
-      (st.h24 ? " · Automate 24 h/24" : "") + " · " + when + '</span></div><div class="jp-pp">' + pills + "</div>" +
+    var mark = opt.brand ? opt.brand(st) : null;
+    return '<li class="jp-st"' + data + ">" + logo(mark) + '<div class="jp-ad"><b>' + esc(mark ? mark.n : st.a || "Station-service") + "</b>" +
+      (mark && st.a ? "<span>" + esc(st.a) + "</span>" : "") + "<span>" + town + (st.h24 ? " · Automate 24\u00a0h/24" : "") + " · " + when +
+      '</span></div><div class="jp-pp">' + pills +
       (st.lat && st.lon ? '<a class="jp-go" href="https://maps.apple.com/?daddr=' + st.lat + "," + st.lon +
-        '" rel="nofollow noopener" aria-label="Itinéraire vers ' + esc(st.a || "la station") + '">Itinéraire</a>' : "") + "</li>";
+        '" rel="nofollow noopener" aria-label="Itinéraire vers ' + esc(label(st, mark) || "la station") + '">Itinéraire</a>' : "") + "</div></li>";
   }
   function list(rows, on, opt) {
     return '<ol class="jp-list" data-fuel="' + on + '">' + rows.map(function (s) { return row(s, on, opt); }).join("") + "</ol>";
   }
   // Les cartes « le moins cher » : une par carburant vendu.
-  function bestCards(S, where, town) {
+  function bestCards(S, where, town, brand) {
     var h = '<div class="jp-best">';
     FUELS.forEach(function (f) {
       var s = S[f.k];
       if (!s) return;
       var gap = s.n > 1 ? s.avg - s.min : 0;
-      h += '<div class="jp-card"><span class="jp-fuel">' + f.n + '</span><strong class="jp-price">' + num(s.min, 3) +
-        "<small> €/L</small></strong><span class=\"jp-where\">" + esc(s.best.a || "Station-service") + (town ? " · " + town(s.best) : "") + "</span>" +
+      var mark = brand ? brand(s.best) : null, place = town ? town(s.best) : "";
+      h += '<div class="jp-card">' + logo(mark) + '<span class="jp-fuel">' + f.n + '</span><strong class="jp-price">' + num(s.min, 3) +
+        '<small>\u00a0€/L</small></strong><span class="jp-who">' + esc(mark ? mark.n : s.best.a || "Station-service") + "</span>" +
+        '<span class="jp-where">' + (mark ? esc(s.best.a) + (s.best.a && place ? " · " : "") : "") + place + "</span>" +
         '<span class="jp-gap">' + (gap >= 0.0005 ? "−" + cents(gap) + " sous la moyenne " + where : s.n > 1 ? "Même prix dans toutes les stations" : "Une seule station en vend") + "</span></div>";
     });
     return h + "</div>";
@@ -148,9 +168,9 @@
     inside = inside.filter(hasPrice); near = (near || []).filter(hasPrice);
     var S = stats(inside), f = mainFuel(S);
     if (!f) return "";
-    var s = S[f.k], n = inside.length;
+    var s = S[f.k], n = inside.length, brand = brander(ctx);
     var h = '<p class="jp-lead">Au ' + dateLong(now) + ", " + (n > 1 ? n + " stations affichent" : "une station affiche") +
-      " leurs prix " + esc(ctx.a) + ". " + cap(f.le) + " le moins cher est à <strong>" + eur(s.min) + "</strong> le litre (" + esc(s.best.a || "station") + ")";
+      " leurs prix " + esc(ctx.a) + ". " + cap(f.le) + " le moins cher est à <strong>" + eur(s.min) + "</strong> le litre (" + esc(label(s.best, brand(s.best))) + ")";
     if (s.n > 1 && s.avg - s.min >= 0.0005) h += ", soit " + cents(s.avg - s.min) + " sous la moyenne de la ville";
     h += ".";
     if (s.n > 1 && s.max - s.min >= 0.0005) {
@@ -158,17 +178,17 @@
         " par litre : <strong>" + num((s.max - s.min) * 50, 2) + " € sur un plein de 50 litres</strong>.";
     }
     h += "</p>";
-    h += "<h2>Le moins cher " + esc(ctx.a) + "</h2>" + bestCards(S, "de la ville");
+    h += "<h2>Le moins cher " + esc(ctx.a) + "</h2>" + bestCards(S, "de la ville", null, brand);
     var town = function (st) { return esc(st.cp + " " + ctx.name); };
     h += '<h2 id="stations">Toutes les stations ' + esc(ctx.a) + "</h2>" +
       '<p class="jp-note">Prix en euros par litre. Le prix le moins cher de la ville est en jaune.</p>' +
-      chips(S, f.k) + list(byFuel(inside, f.k), f.k, { S: S, town: town });
+      chips(S, f.k) + list(byFuel(inside, f.k), f.k, { S: S, town: town, brand: brand });
     if (near.length) {
       var N = stats(near), nf = N[f.k] ? f : mainFuel(N);
       var towns = ctx.towns || {};
       h += "<h2>Autour de " + esc(ctx.name) + "</h2>" +
         '<p class="jp-note">Les stations les moins chères à moins de 10 km, hors de la commune.</p>' +
-        list(byFuel(near, nf.k).slice(0, 6), nf.k, { town: function (st) { return townLink(towns[st.id], st); } });
+        list(byFuel(near, nf.k).slice(0, 6), nf.k, { town: function (st) { return townLink(towns[st.id], st); }, brand: brand });
     }
     return h;
   }
@@ -185,21 +205,21 @@
     var S = stats(all), f = mainFuel(S);
     if (!f) return "";
     var towns = ctx.towns || {}, town = function (st) { return townLink(towns[st.id], st); };
-    var s = S[f.k], fr = ctx.fr || {};
+    var s = S[f.k], fr = ctx.fr || {}, brand = brander(ctx), top = brand(s.best);
     var h = '<p class="jp-lead">Au ' + dateLong(now) + ", " + f.le + " coûte en moyenne <strong>" + eur(s.avg) +
       "</strong> le litre dans le département " + esc(ctx.de) + " (" + s.n + " stations)";
     if (fr[f.k]) {
       var d = s.avg - fr[f.k];
       h += Math.abs(d) < 0.0005 ? ", comme la moyenne de la France" : ", soit " + cents(d) + (d < 0 ? " de moins" : " de plus") + " que la moyenne de la France";
     }
-    h += ". La station la moins chère est à " + eur(s.min) + " (" + townText(towns[s.best.id], s.best) + ").</p>";
-    h += "<h2>Le moins cher du département</h2>" + bestCards(S, "du département", function (st) { return esc(townText(towns[st.id], st)); });
+    h += ". La station la moins chère est à " + eur(s.min) + " (" + esc((top ? top.n + ", " : "") + townText(towns[s.best.id], s.best)) + ").</p>";
+    h += "<h2>Le moins cher du département</h2>" + bestCards(S, "du département", function (st) { return esc(townText(towns[st.id], st)); }, brand);
     h += '<h2 id="stations">Les 10 stations les moins chères</h2>' +
       '<p class="jp-note">Prix en euros par litre. Choisissez votre carburant.</p>' + chips(S, f.k);
     FUELS.forEach(function (x) {
       if (!S[x.k]) return;
       h += '<div class="jp-top" data-top="' + x.k + '"' + (x.k === f.k ? "" : " hidden") + "><h3>" + x.n + "</h3>" +
-        list(S[x.k].rows.slice(0, 10), x.k, { S: S, town: town }) + "</div>";
+        list(S[x.k].rows.slice(0, 10), x.k, { S: S, town: town, brand: brand }) + "</div>";
     });
     return h;
   }

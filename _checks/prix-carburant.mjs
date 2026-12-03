@@ -36,6 +36,18 @@ const rec = (o) => ({ id: 1, cp: "33700", adresse: "1 RUE DE L'EXEMPLE", ville: 
   check(html.includes("10\u00a0centimes sous la moyenne"), "écart avec la moyenne : 1,8 − 1,7 = 10 centimes");
   check(J.renderCity({ name: "X", a: "à X" }, [J.station(rec({}), now)], [], now) === "", "sans aucun prix valable, rien n’est écrit");
 }
+{
+  // Enseignes : le nom et le logo quand l’application connaît la station, sinon l’adresse seule.
+  const list = [1.7, 1.8, 1.9].map((v, i) => J.station(rec({ id: i + 1, adresse: i + 1 + " rue de l’Exemple", gazole_prix: v, gazole_maj: day(1) }), now));
+  const ctx = { name: "Mérignac", a: "à Mérignac", lg: "../logos/", brands: [["TotalEnergies", "totalenergies.png"], ["Comptoir Énergie", ""]], b: { 1: 0, 2: 1 } };
+  const html = J.renderCity(ctx, list, [], now);
+  const rows = html.split('<li class="jp-st"').slice(1);
+  check(rows.length === 3 && rows[0].includes("<b>TotalEnergies</b><span>1 rue de l’Exemple</span>") && rows[0].includes('<img src="../logos/totalenergies.png" alt=""'),
+    "une station connue montre son enseigne en gras, son adresse dessous et son logo");
+  check(rows.length === 3 && rows[1].includes("<b>Comptoir Énergie</b>") && !rows[1].includes("<img"), "une enseigne sans logo est écrite, sans image");
+  check(rows.length === 3 && rows[2].includes("<b>3 rue de l’Exemple</b>") && !rows[2].includes("<img"), "une station sans enseigne garde son adresse en gras, sans logo");
+  check(html.includes("(TotalEnergies, 1 rue de l’Exemple)"), "la phrase d’introduction nomme l’enseigne la moins chère");
+}
 check(J.eur(1.6289999) === "1,629\u00a0€" && J.cents(0.009) === "0,9\u00a0centime" && J.cents(0.12) === "12\u00a0centimes", "écriture des prix et des centimes");
 
 // ---- 2. Les pages écrites ------------------------------------------------------
@@ -51,7 +63,8 @@ const pages = [];
 const prix = pages.filter((p) => p.includes(join("lajauge", "prix-carburant")));
 check(prix.length > 900, `pages « Prix des carburants » : ${prix.length} trouvées, plus de 900 attendues`);
 
-const broken = new Set(), noBanner = [], badHead = [], stale = [], dupes = [];
+const broken = new Set(), noBanner = [], badHead = [], stale = [], dupes = [], noBrand = [];
+let branded = 0;
 for (const file of pages) {
   const html = readFileSync(file, "utf8");
   const rel = file.slice(ROOT.length + 1);
@@ -71,6 +84,10 @@ for (const file of pages) {
   const ctx = /<script type="application\/json" id="jp-ctx">(.*?)<\/script>/s.exec(html);
   if (ctx) {
     const c = JSON.parse(ctx[1]);
+    const marks = c.brands || [], known = Object.values(c.b || {});
+    branded += known.length;
+    if (!c.lg || known.some((i) => !marks[i]) || marks.some(([, f]) => f && !existsSync(resolve(dirname(file), c.lg, f))) ||
+        (known.length && !html.includes('<span class="jp-logo"><img src="' + c.lg)) || !html.includes("OpenStreetMap")) noBrand.push(rel);
     if (c.type === "city") {
       if (new Set(c.ids).size !== c.ids.length || c.ids.length < 3 || c.near.some((id) => c.ids.includes(id))) dupes.push(rel);
       if ((html.match(/<li class="jp-st"/g) || []).length < c.ids.length) stale.push(rel);
@@ -81,6 +98,10 @@ check(!noBanner.length, `bannière Apple absente de : ${noBanner.slice(0, 6).joi
 check(!badHead.length, `titre, description, adresse officielle ou titre H1 incorrects : ${badHead.slice(0, 5).join(", ")}`);
 check(!broken.size, `${broken.size} lien(s) interne(s) cassé(s), par exemple : ${[...broken].slice(0, 5).join(" ; ")}`);
 check(!dupes.length, `villes avec moins de 3 stations ou une station comptée deux fois : ${dupes.slice(0, 5).join(", ")}`);
+check(!noBrand.length, `enseignes absentes, logo manquant ou source OpenStreetMap non écrite : ${noBrand.slice(0, 5).join(", ")}`);
+check(branded > 8000, `stations avec une enseigne dans les pages : ${branded}, plus de 8 000 attendues`);
+const logos = existsSync(join(ROOT, "assets", "enseignes")) ? readdirSync(join(ROOT, "assets", "enseignes")) : [];
+check(logos.length >= 50 && !logos.some((f) => /brandsymbol|jauge/i.test(f)), `logos des enseignes : ${logos.length} fichiers, et jamais l’ancien logo de Jauge`);
 check(!stale.length, `pages sans leurs stations : ${stale.slice(0, 5).join(", ")}`);
 
 // ---- 3. Le plan du site et robots.txt -------------------------------------------
