@@ -19,6 +19,34 @@ La page d’assistance ouvre la messagerie de l’utilisateur ; aucun message n�
 
 `app-ads.txt` est à la racine : Google le lit à la racine du site indiqué sur la fiche App Store.
 
+## Pages « Prix des carburants »
+
+- France : <https://solgys-apps.github.io/lajauge/prix-carburant/>
+- Une page par département (96) et une page par ville qui compte au moins 3 stations avec un prix valable.
+
+Ces pages servent à être trouvées dans Google par ceux qui cherchent le prix des carburants dans leur ville. Elles donnent les prix officiels et proposent d’installer Jauge.
+
+Les prix viennent du fichier public « Prix des carburants en France » (data.economie.gouv.fr, Licence Ouverte 2.0). Règles, les mêmes partout : un prix de plus de 30 jours n’est pas montré, ni un carburant déclaré en rupture, ni un prix impossible (moins de 0,40 € ou plus de 3,50 € le litre). Le fichier ne donne pas l’enseigne des stations.
+
+Les pages sont écrites par un outil, jamais à la main :
+
+```
+curl --compressed -o /tmp/stations.json "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/exports/json"
+node _tools/prix-carburant/build.js --stations /tmp/stations.json
+node _checks/prix-carburant.mjs
+```
+
+- `_tools/prix-carburant/build.js` écrit toutes les pages et `sitemap.xml`. Une page qui n’a plus lieu d’être est écartée dans `_tools/prix-carburant/ecartes/`, jamais effacée.
+- `_tools/prix-carburant/communes.json` : noms officiels des communes et des départements (paquet `@etalab/decoupage-administratif` 6.1.0, Licence Ouverte 2.0).
+- `assets/prix-carburant.js` : le même code écrit les pages et, à chaque visite, relit les prix dans le fichier de l’État depuis le navigateur du visiteur (pages des villes et des départements). Si le site de l’État ne répond pas, la page garde ses prix datés. La page France garde les moyennes du jour où l’outil a tourné : relancer l’outil de temps en temps.
+- `assets/prix-carburant.css` : le style de ces pages, en plus de `assets/jauge-pages.css`.
+- `_checks/prix-carburant.mjs` contrôle les règles de prix, les liens, la bannière Apple, `sitemap.xml` et `robots.txt`.
+
+## Référencement
+
+- `sitemap.xml` (écrit par l’outil) et `robots.txt` sont à la racine. Le plan du site est à déclarer une fois dans Google Search Console.
+- Chaque page publique porte la balise `apple-itunes-app` : sur iPhone, Safari affiche en haut la bannière « Jauge – Ouvrir / Obtenir ». La page des statistiques ne la porte pas et n’est pas dans le plan du site.
+
 ## Publication
 
 Le dépôt est publié sous le nom `solgys-apps.github.io` dans l’organisation GitHub `Solgys-apps`, avec GitHub Pages configuré sur la branche `main` et le dossier racine.
