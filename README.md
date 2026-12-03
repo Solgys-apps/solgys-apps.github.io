@@ -45,7 +45,7 @@ node _checks/prix-carburant.mjs
 
 ## Référencement
 
-- `sitemap.xml` (écrit par l’outil) et `robots.txt` sont à la racine. Le plan du site est à déclarer une fois dans Google Search Console.
+- `sitemap.xml` (écrit par l’outil) et `robots.txt` sont à la racine. Le plan du site est à déclarer une fois dans Google Search Console. La balise `google-site-verification` de l’accueil prouve à Google que le site est le nôtre : ne pas la retirer.
 - Chaque page publique porte la balise `apple-itunes-app` : sur iPhone, Safari affiche en haut la bannière « Jauge – Ouvrir / Obtenir ». La page des statistiques ne la porte pas et n’est pas dans le plan du site.
 
 ## Publication

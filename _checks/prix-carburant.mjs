@@ -108,6 +108,8 @@ check(!stale.length, `pages sans leurs stations : ${stale.slice(0, 5).join(", ")
 const robots = existsSync(join(ROOT, "robots.txt")) ? readFileSync(join(ROOT, "robots.txt"), "utf8") : "";
 check(robots.includes(`Sitemap: ${SITE}sitemap.xml`), "robots.txt doit donner l’adresse du plan du site");
 check(!/^Disallow: \/\s*$/m.test(robots), "robots.txt ne doit pas fermer le site à Google");
+check(/<head>[\s\S]*<meta name="google-site-verification" content="[\w-]{20,}"[\s\S]*<\/head>/.test(readFileSync(join(ROOT, "index.html"), "utf8")),
+  "la balise de Google Search Console doit rester dans l’en-tête de l’accueil");
 const map = existsSync(join(ROOT, "sitemap.xml")) ? readFileSync(join(ROOT, "sitemap.xml"), "utf8") : "";
 const locs = [...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 check(locs.length === new Set(locs).size && locs.length > 900, `sitemap.xml : ${locs.length} adresses, sans doublon, plus de 900 attendues`);
