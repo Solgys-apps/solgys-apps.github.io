@@ -39,6 +39,19 @@ for (const c of communes) {
   byDep.get(c.dep).push(c);
 }
 
+// Enseignes reprises de l’application (voir enseignes.py) : seulement celles qu’elle reconnaît.
+const marks = JSON.parse(fs.readFileSync(path.join(__dirname, "enseignes.json"), "utf8"));
+function brandCtx(list, up) {
+  const brands = [], at = new Map(), b = {};
+  for (const s of list) {
+    const name = marks.stations[s.id];
+    if (!name) continue;
+    if (!at.has(name)) { at.set(name, brands.length); brands.push([name, marks.logos[name] || ""]); }
+    b[s.id] = at.get(name);
+  }
+  return { lg: up + "assets/enseignes/", brands, b };
+}
+
 function slug(s) {
   return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe").replace(/æ/g, "ae").toLowerCase()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -166,7 +179,7 @@ function page(o) {
 <p class="jp-fresh" id="jp-fresh">Prix relevés le ${today} dans le fichier officiel de l’État.</p>
 <main>
 ${o.body}
-<p class="jp-src">Source&#8239;: «&#8239;Prix des carburants en France&#8239;», fichier public de l’État (<a href="https://data.economie.gouv.fr/explore/dataset/prix-des-carburants-en-france-flux-instantane-v2/" rel="noopener">data.economie.gouv.fr</a>), Licence Ouverte 2.0. Les stations déclarent elles-mêmes leurs prix. ${o.ctx ? "À l’ouverture, cette page relit ce fichier directement sur le site de l’État. " : ""}Seul le prix affiché à la pompe fait foi.</p>
+<p class="jp-src">Source&#8239;: «&#8239;Prix des carburants en France&#8239;», fichier public de l’État (<a href="https://data.economie.gouv.fr/explore/dataset/prix-des-carburants-en-france-flux-instantane-v2/" rel="noopener">data.economie.gouv.fr</a>), Licence Ouverte 2.0. Les stations déclarent elles-mêmes leurs prix. ${o.ctx ? "À l’ouverture, cette page relit ce fichier directement sur le site de l’État. Enseignes&#8239;: ©&nbsp;les contributeurs d’<a href=\"https://www.openstreetmap.org/copyright\" rel=\"noopener\">OpenStreetMap</a>. Les logos appartiennent à leurs propriétaires et servent seulement à reconnaître les stations. " : ""}Seul le prix affiché à la pompe fait foi.</p>
 </main>
 <footer><p>© 2026 Solgys Apps. Jauge couvre la France. Seul le prix affiché à la pompe fait foi. Aucun partenariat avec les enseignes.</p><nav aria-label="Liens utiles"><a href="${up}${BASE}/">Prix des carburants</a><a href="${up}lajauge/support/">Assistance</a><a href="${up}lajauge/privacy/">Confidentialité</a><a href="${up}lajauge/support/#contact">Contact</a></nav></footer>
 </div>
@@ -178,7 +191,7 @@ const cta = (up) => `<section class="jp-cta" aria-label="L’application Jauge">
 const faq = (items) => `<div class="faq">${items.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`;
 const Q_SOURCE = ["D’où viennent ces prix&#8239;?", "Du fichier public «&#8239;Prix des carburants en France&#8239;», publié par l’État sur data.economie.gouv.fr. Les stations y déclarent elles-mêmes leurs prix. Seul le prix affiché à la pompe fait foi."];
 const Q_FRESH = ["Les prix sont-ils à jour&#8239;?", "La page relit le fichier officiel à chaque ouverture. Un prix de plus de 30 jours n’est pas affiché, ni un carburant déclaré en rupture."];
-const Q_BRAND = ["Pourquoi l’enseigne n’est-elle pas écrite&#8239;?", "Le fichier officiel donne l’adresse de chaque station, pas son enseigne. L’application Jauge affiche l’enseigne, la carte et l’itinéraire."];
+const Q_BRAND = ["Pourquoi certaines stations n’ont-elles pas d’enseigne&#8239;?", "Le fichier officiel donne l’adresse de chaque station, pas son enseigne. Les enseignes viennent d’OpenStreetMap, une carte libre. Quand une station n’y est pas reconnue, la page écrit seulement son adresse."];
 const price = (v) => v ? J.num(v, 3) + "&nbsp;€" : "–";
 // Tableau de moyennes : colonnes = [titre, statistiques ou moyennes].
 function averages(cols, caption) {
@@ -197,7 +210,8 @@ for (const c of towns) {
     .sort((a, b) => a.p[f.k][0] - b.p[f.k][0] || a.id - b.id).slice(0, 12);
   const nearTowns = {};
   for (const s of around) if (s.c) nearTowns[s.id] = [s.c.nom, s.c.url ? up + s.c.url : ""];
-  const ctx = { type: "city", name: c.nom, a: aVille(c), ids: c.st.map((s) => s.id), near: around.map((s) => s.id), towns: nearTowns };
+  const ctx = { type: "city", name: c.nom, a: aVille(c), ids: c.st.map((s) => s.id), near: around.map((s) => s.id), towns: nearTowns,
+    ...brandCtx(c.st.concat(around), up) };
   const next = towns.filter((o) => o !== c).map((o) => [km(c.lat, c.lon, o.lat, o.lon), o])
     .filter(([d]) => d <= 40).sort((a, b) => a[0] - b[0]).slice(0, 8).map(([, o]) => o);
   const dS = J.stats(c.d.all);
@@ -226,7 +240,7 @@ for (const d of live) {
   d.S = J.stats(d.all);
   const map = {};
   for (const s of d.all) if (s.c) map[s.id] = [s.c.nom, s.c.url ? up + s.c.url : ""];
-  const ctx = { type: "dept", code: d.code, name: d.nom, de: d.de, fr: frAvg, towns: map };
+  const ctx = { type: "dept", code: d.code, name: d.nom, de: d.de, fr: frAvg, towns: map, ...brandCtx(d.all, up) };
   const list = d.towns.slice().sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
   const body = `<div id="jp-live">${J.renderDept(ctx, d.all, now)}</div>
 ${cta(up)}

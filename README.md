@@ -26,7 +26,7 @@ La page d’assistance ouvre la messagerie de l’utilisateur ; aucun message n�
 
 Ces pages servent à être trouvées dans Google par ceux qui cherchent le prix des carburants dans leur ville. Elles donnent les prix officiels et proposent d’installer Jauge.
 
-Les prix viennent du fichier public « Prix des carburants en France » (data.economie.gouv.fr, Licence Ouverte 2.0). Règles, les mêmes partout : un prix de plus de 30 jours n’est pas montré, ni un carburant déclaré en rupture, ni un prix impossible (moins de 0,40 € ou plus de 3,50 € le litre). Le fichier ne donne pas l’enseigne des stations.
+Les prix viennent du fichier public « Prix des carburants en France » (data.economie.gouv.fr, Licence Ouverte 2.0). Règles, les mêmes partout : un prix de plus de 30 jours n’est pas montré, ni un carburant déclaré en rupture, ni un prix impossible (moins de 0,40 € ou plus de 3,50 € le litre). Le fichier ne donne pas l’enseigne des stations : elle vient de l’application (voir « Enseignes » ci-dessous).
 
 Les pages sont écrites par un outil, jamais à la main :
 
@@ -40,7 +40,8 @@ node _checks/prix-carburant.mjs
 - `_tools/prix-carburant/communes.json` : noms officiels des communes et des départements (paquet `@etalab/decoupage-administratif` 6.1.0, Licence Ouverte 2.0).
 - `assets/prix-carburant.js` : le même code écrit les pages et, à chaque visite, relit les prix dans le fichier de l’État depuis le navigateur du visiteur (pages des villes et des départements). Si le site de l’État ne répond pas, la page garde ses prix datés. La page France garde les moyennes du jour où l’outil a tourné : relancer l’outil de temps en temps.
 - `assets/prix-carburant.css` : le style de ces pages, en plus de `assets/jauge-pages.css`.
-- `_checks/prix-carburant.mjs` contrôle les règles de prix, les liens, la bannière Apple, `sitemap.xml` et `robots.txt`.
+- Enseignes : `_tools/prix-carburant/enseignes.json` (station → enseigne) et les logos de `assets/enseignes/` sont repris de l’application par `python3 _tools/prix-carburant/enseignes.py chemin/vers/LaJauge-iOS`, avec les mêmes règles qu’elle. La liste vient d’OpenStreetMap (ODbL) : la mention « © les contributeurs d’OpenStreetMap » est écrite en bas des pages. Une station que l’application ne reconnaît pas garde son adresse seule, avec une pompe grise. Les logos servent seulement à reconnaître les stations ; l’ancien logo de Jauge n’y figure jamais. À relancer quand l’application met sa liste à jour, puis relancer `build.js`.
+- `_checks/prix-carburant.mjs` contrôle les règles de prix, les enseignes et leurs logos, les liens, la bannière Apple, `sitemap.xml` et `robots.txt`.
 
 ## Référencement
 
