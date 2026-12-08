@@ -763,7 +763,9 @@ details.more[open] > summary::after{transform:translateY(2px) rotate(-135deg)}
     "favorites.n1 favorites.n2_5 favorites.n6 vehicles.n1 vehicles.n2 ad.consent_personal ad.consent_limited ad.att_granted " +
     "ad.att_denied install.fresh install.update install.restored backup.on notif.setting_bilan notif.setting_rank " +
     "widget.installed_fuel onboarding.step_city onboarding.step_search onboarding.step_reveal " +
-    "onboarding.step_notify first_steps.shown commute.shown podium.shown shortage.banner_seen").split(" "));
+    "onboarding.step_notify first_steps.shown commute.shown podium.shown shortage.banner_seen " +
+    "onboarding.step_offer one.card_lifetime one.lifetime_seen one.home_card_seen one.lifetime_card_seen one.lifetime_member_page " +
+    "one.lifetime_handover one.member_tag_seen one.member_banner_seen").split(" "));
   const LABELS = {
     "app.open": "Ouvertures", "app.first_launch": "Nouvelles installations", "onboarding.completed": "Accueils terminés",
     "mode.fuel": "Ouvertures en mode carburant",
@@ -1530,7 +1532,22 @@ details.more[open] > summary::after{transform:translateY(2px) rotate(-135deg)}
           group("Mode pénurie", [N("Bandeau « Pénurie » vu (iPhone par jour)", "shortage.banner_seen"), N("« Me prévenir » activé", "shortage.mode_on"),
             N("« Me prévenir » arrêté", "shortage.mode_off"), N("Fin de la durée choisie", "shortage.mode_ended"), N("Réglages ouverts", "shortage.settings"),
             N("Notification « de retour » ouverte", "notif.open_nearby_restock")]),
-          group("Frais d’un trajet", [N("Page ouverte", "trip_cost.open"), N("Résultat affiché", "trip_cost.result"), N("Carte partagée", "trip_cost.share")]),
+          group("Frais d’un trajet", [N("Page ouverte", "trip_cost.open"), N("Résultat affiché", "trip_cost.result"), N("Carte partagée", "trip_cost.share"),
+            N("Raccourci Maison ou Travail choisi", "trip_cost.shortcut")]),
+          // Page « 7 jours gratuits » de l’accueil et carte « Le bon moment » sans Jauge ONE (version 1.9.1).
+          group("Page « 7 jours gratuits » de l’accueil", [N("Page vue (iPhone par jour)", "onboarding.step_offer"), N("« Essayer » touché", "onboarding.offer_try"),
+            N("Essai commencé depuis l’accueil", "onboarding.offer_trial"), N("« Plus tard » touché", "onboarding.offer_later")]),
+          group("« Le bon moment » sans Jauge ONE", [N("Carte « Le plein aujourd’hui, ou attendre ? » vue sur une fiche", "one.moment_question")]),
+          // Offre des fêtes « Jauge ONE à vie » (version 1.9.1, jusqu’au 3 janvier 2027).
+          group("Jauge ONE à vie (offre des fêtes)", [
+            N("Carte de l’offre vue sur l’écran principal (iPhone par jour)", "one.home_card_seen"), N("« Voir l’offre » touché", "one.home_card_offer"), N("« Plus tard » touché", "one.home_card_later"),
+            N("Carte « à vie » vue sur Mon tableau de bord (iPhone par jour)", "one.card_lifetime"), N("Carte « à vie » touchée", "one.card_tap_lifetime"),
+            N("Offre « à vie » vue sur la page Jauge ONE (iPhone par jour)", "one.lifetime_seen"), N("Formule « À vie » choisie", "one.plan_lifetime"),
+            N("Achats « à vie »", "one.lifetime_purchased"), N("dont par un abonné", "one.lifetime_by_member"), N("« Résilier » touché après l’achat", "one.lifetime_cancel_tap"),
+            N("Carte membre à vie vue (iPhone par jour)", "one.lifetime_card_seen"), N("Page membre à vie ouverte (iPhone par jour)", "one.lifetime_member_page"),
+            N("Remise de la carte à vie vue", "one.lifetime_handover"),
+            N("Étiquette de l’offre vue sur la carte Membre (iPhone par jour)", "one.member_tag_seen"), N("Carte Membre touchée avec l’étiquette", "one.member_tag_tap"),
+            N("Bandeau de l’offre vu sur la page Membre (iPhone par jour)", "one.member_banner_seen"), N("« Voir l’offre » touché sur la page Membre", "one.member_banner_tap")]),
           group("Trajet domicile-travail", [N("Ligne affichée sur le tableau de bord", "commute.shown"), N("Ligne touchée", "commute.tap"),
             N("Itinéraire lancé", "commute.go"), N("Page Trajet ouverte", "commute.trip_page"), N("Offre Jauge ONE ouverte", "commute.offer"),
             N("Adresses enregistrées", "commute.set"), N("Adresses retirées", "commute.removed")]),
