@@ -69,7 +69,9 @@ for (const file of pages) {
   const html = readFileSync(file, "utf8");
   const rel = file.slice(ROOT.length + 1);
   const isPrix = prix.includes(file);
-  if (!html.includes(BANNER) && !/name="robots" content="noindex/.test(html)) noBanner.push(rel);
+  // Les pages de Roule-Boule ne portent pas la bannière de Jauge (le jeu n’a pas encore de numéro App Store).
+  if (!html.includes(BANNER) && !/name="robots" content="noindex/.test(html) && !rel.startsWith("roule-boule")) noBanner.push(rel);
+  if (rel.startsWith("roule-boule") && html.includes(BANNER)) noBanner.push(rel + " (bannière de Jauge sur une page de Roule-Boule)");
   if (!isPrix) continue;
   const url = SITE + rel.replace(/index\.html$/, "").split("\\").join("/");
   if ((html.match(/<h1[ >]/g) || []).length !== 1 || !html.includes(`<link rel="canonical" href="${url}">`) ||

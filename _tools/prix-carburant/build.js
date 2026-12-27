@@ -291,7 +291,7 @@ ${faq([Q_SOURCE, ["Les prix sont-ils à jour&#8239;?", `Les moyennes de cette pa
 // ---- Plan du site ------------------------------------------------------------
 {
   const day = new Date(now).toISOString().slice(0, 10);
-  const fixed = ["", "lajauge/support/", "lajauge/privacy/", "lajauge/jeu-concours/"].filter((u) => fs.existsSync(path.join(ROOT, u, "index.html")));
+  const fixed = ["", "lajauge/support/", "lajauge/privacy/", "lajauge/jeu-concours/", "roule-boule/support/", "roule-boule/privacy/"].filter((u) => fs.existsSync(path.join(ROOT, u, "index.html")));
   const urls = [...fixed.map((u) => [u, null]), [`${BASE}/`, day], ...live.map((d) => [d.url, day]), ...towns.map((c) => [c.url, day])];
   write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
     urls.map(([u, d]) => `<url><loc>${SITE}/${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ""}</url>`).join("\n") + "\n</urlset>\n");

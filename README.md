@@ -1,6 +1,6 @@
 # Solgys Apps — site public
 
-Site GitHub Pages de Solgys Apps : la page d’accueil et les pages publiques de **Jauge**, l’application iPhone de comparaison des prix des carburants.
+Site GitHub Pages de Solgys Apps : la page d’accueil et les pages publiques de **Jauge**, l’application iPhone de comparaison des prix des carburants, et les pages publiques de **Roule-Boule**, le jeu iPhone.
 
 ## Page d’accueil
 
@@ -18,6 +18,15 @@ La page d’assistance ouvre la messagerie de l’utilisateur ; aucun message n�
 `privacy.html`, à la racine, renvoie vers la politique de confidentialité de Jauge pour les anciens liens.
 
 `app-ads.txt` est à la racine : Google le lit à la racine du site indiqué sur la fiche App Store.
+
+## Pages de Roule-Boule
+
+- Assistance : <https://solgys-apps.github.io/roule-boule/support/>
+- Politique de confidentialité : <https://solgys-apps.github.io/roule-boule/privacy/> (c’est l’adresse donnée à Apple sur la fiche App Store et à Google dans AdMob, pour le message de consentement européen).
+- E-mail : `solgys.apps@gmail.com`, avec un objet préfixé « Roule-Boule ».
+- `roule-boule/index.html` renvoie vers l’assistance.
+
+Chaque page contient le français et l’anglais ; elle montre la langue du navigateur (français, sinon anglais), et un bouton change de langue (`#fr` ou `#en` à la fin de l’adresse force la langue). Le style est celui du jeu : `assets/roule-boule-pages.css`, police Fredoka (`assets/fonts/fredoka-latin-*.woff2`, licence dans `assets/fonts/LICENSE-Fredoka.txt`), icône `assets/icons/roule-boule-*.png`, image de partage `assets/og/roule-boule.png`. Le texte de la confidentialité dit la même chose que la page du jeu (Réglages, « Confidentialité ») et que le dossier App Store du dépôt du jeu : changer les trois ensemble. Ces pages ne portent pas la bannière Apple de Jauge.
 
 ## Pages « Prix des carburants »
 
@@ -46,7 +55,7 @@ node _checks/prix-carburant.mjs
 ## Référencement
 
 - `sitemap.xml` (écrit par l’outil) et `robots.txt` sont à la racine. Le plan du site est à déclarer une fois dans Google Search Console. La balise `google-site-verification` de l’accueil prouve à Google que le site est le nôtre : ne pas la retirer.
-- Chaque page publique porte la balise `apple-itunes-app` : sur iPhone, Safari affiche en haut la bannière « Jauge – Ouvrir / Obtenir ». La page des statistiques ne la porte pas et n’est pas dans le plan du site.
+- Chaque page publique de Jauge porte la balise `apple-itunes-app` : sur iPhone, Safari affiche en haut la bannière « Jauge – Ouvrir / Obtenir ». La page des statistiques ne la porte pas et n’est pas dans le plan du site. Les pages de Roule-Boule ne la portent pas non plus.
 
 ## Publication
 
