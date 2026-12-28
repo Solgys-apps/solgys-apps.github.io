@@ -199,19 +199,17 @@
   }
 
   // ---- Page d’un département --------------------------------------------
-  // ctx : { name, de: "de la Gironde", fr: {gazole: 1.7, …}, towns: {id: [nom, lien]} }
+  // ctx : { name, de: "de la Gironde", towns: {id: [nom, lien]} }
+  // Jamais comparé à la moyenne de la France : elle date du jour où la page a
+  // été écrite, les prix du département sont relus à chaque visite.
   function renderDept(ctx, all, now) {
     all = all.filter(hasPrice);
     var S = stats(all), f = mainFuel(S);
     if (!f) return "";
     var towns = ctx.towns || {}, town = function (st) { return townLink(towns[st.id], st); };
-    var s = S[f.k], fr = ctx.fr || {}, brand = brander(ctx), top = brand(s.best);
+    var s = S[f.k], brand = brander(ctx), top = brand(s.best);
     var h = '<p class="jp-lead">Au ' + dateLong(now) + ", " + f.le + " coûte en moyenne <strong>" + eur(s.avg) +
       "</strong> le litre dans le département " + esc(ctx.de) + " (" + s.n + " stations)";
-    if (fr[f.k]) {
-      var d = s.avg - fr[f.k];
-      h += Math.abs(d) < 0.0005 ? ", comme la moyenne de la France" : ", soit " + cents(d) + (d < 0 ? " de moins" : " de plus") + " que la moyenne de la France";
-    }
     h += ". La station la moins chère est à " + eur(s.min) + " (" + esc((top ? top.n + ", " : "") + townText(towns[s.best.id], s.best)) + ").</p>";
     h += "<h2>Le moins cher du département</h2>" + bestCards(S, "du département", function (st) { return esc(townText(towns[st.id], st)); }, brand);
     h += '<h2 id="stations">Les 10 stations les moins chères</h2>' +
