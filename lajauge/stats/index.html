@@ -1423,7 +1423,7 @@ details.more[open] > summary::after{transform:translateY(2px) rotate(-135deg)}
         body = table(["Type", "Ouvertes", "Part"], types.map((t, i) => [t, i]).filter((x) => vals[x[1]] > 0).sort((a, b) => vals[b[1]] - vals[a[1]]).map((x) => [x[0][0], fmt(vals[x[1]]), s.items[x[1]].text]),
           { label: "Notifications ouvertes par type" });
       }
-      body += '<p class="note">Ouvertures mesurées sur l’iPhone. Les envois des dernières 24 h sont dans « Santé ».' +
+      body += '<p class="note">Ouvertures mesurées sur l’iPhone. ' + (health.some((i) => i.key === "notifications") ? "Les envois des dernières 24 h sont dans « Santé »." : "Le rapport du serveur ne compte pas encore les envois.") +
         (C("notif.received") ? " Reçues pendant que l’app était ouverte : " + fmt(C("notif.received")) + "." : "") + "</p>";
       const on = C("perm.notif_on"), off = C("perm.notif_off");
       const g1 = C("permission.notifications_granted"), d1 = C("permission.notifications_denied");
