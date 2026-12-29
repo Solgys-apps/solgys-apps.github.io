@@ -48,6 +48,13 @@ const rec = (o) => ({ id: 1, cp: "33700", adresse: "1 RUE DE L'EXEMPLE", ville: 
   check(rows.length === 3 && rows[2].includes("<b>3 rue de l’Exemple</b>") && !rows[2].includes("<img"), "une station sans enseigne garde son adresse en gras, sans logo");
   check(html.includes("(TotalEnergies, 1 rue de l’Exemple)"), "la phrase d’introduction nomme l’enseigne la moins chère");
 }
+{
+  // Un département : prix relus à chaque visite, jamais comparés à une moyenne de la France plus ancienne.
+  const list = [1.7, 1.8, 1.9].map((v, i) => J.station(rec({ id: i + 1, gazole_prix: v, gazole_maj: day(1) }), now));
+  const html = J.renderDept({ name: "Gironde", de: "de la Gironde", fr: { gazole: 1.7 }, towns: {} }, list, now);
+  check(html.includes("dans le département de la Gironde (3 stations). La station la moins chère"), "phrase d’introduction d’un département");
+  check(!html.includes("France"), "un département n’est pas comparé à une moyenne de la France d’un autre jour");
+}
 check(J.eur(1.6289999) === "1,629\u00a0€" && J.cents(0.009) === "0,9\u00a0centime" && J.cents(0.12) === "12\u00a0centimes", "écriture des prix et des centimes");
 
 // ---- 2. Les pages écrites ------------------------------------------------------

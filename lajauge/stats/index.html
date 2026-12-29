@@ -1423,7 +1423,7 @@ details.more[open] > summary::after{transform:translateY(2px) rotate(-135deg)}
         body = table(["Type", "Ouvertes", "Part"], types.map((t, i) => [t, i]).filter((x) => vals[x[1]] > 0).sort((a, b) => vals[b[1]] - vals[a[1]]).map((x) => [x[0][0], fmt(vals[x[1]]), s.items[x[1]].text]),
           { label: "Notifications ouvertes par type" });
       }
-      body += '<p class="note">« Envoyées » : le rapport du serveur ne compte pas encore les envois ; seules les ouvertures sur l’iPhone sont mesurées.' +
+      body += '<p class="note">Ouvertures mesurées sur l’iPhone. ' + (health.some((i) => i.key === "notifications") ? "Les envois des dernières 24 h sont dans « Santé »." : "Le rapport du serveur ne compte pas encore les envois.") +
         (C("notif.received") ? " Reçues pendant que l’app était ouverte : " + fmt(C("notif.received")) + "." : "") + "</p>";
       const on = C("perm.notif_on"), off = C("perm.notif_off");
       const g1 = C("permission.notifications_granted"), d1 = C("permission.notifications_denied");
@@ -2012,6 +2012,17 @@ details.more[open] > summary::after{transform:translateY(2px) rotate(-135deg)}
       if (!oi.enabled) text += " Import coupé sur ce serveur.";
       if (op.available) text += " " + nw(op.stations, "station", "stations") + " et " + fmt(op.available_prices) + " prix ; " + nw(op.not_fetched_24h, "ligne non rafraîchie", "lignes non rafraîchies") + " depuis 24" + NB + "h.";
       items.push({ key: "prices", title: "Prix officiels", level, pill, short, text, count: true });
+    }
+    // Notifications sent by the server: the wake of every minute, then what waits
+    const hn = h.notifications;
+    if (hn) {
+      const problems = hn.problems || [], asleep = problems.includes("tick"), late = problems.includes("push");
+      const minutes = (n) => n >= 2880 ? "plus de 2 jours" : n >= 120 ? Math.floor(n / 60) + NB + "h" : n + NB + "min";
+      items.push({ key: "notifications", title: "Notifications envoyées", count: true, level: asleep || late ? "bad" : "good",
+        pill: asleep ? "Envoi arrêté depuis " + minutes(hn.tick_minutes) : late ? nw(Math.max(hn.waiting || 0, hn.retrying || 0), "en retard", "en retard") : "Tout part",
+        short: asleep ? "envoi des notifications arrêté depuis " + minutes(hn.tick_minutes) : nw(Math.max(hn.waiting || 0, hn.retrying || 0), "notification en retard", "notifications en retard"),
+        text: nw(hn.sent_24h || 0, "envoyée", "envoyées") + " en 24" + NB + "h." +
+          (late ? " La plus ancienne attend depuis " + minutes(hn.oldest_minutes || 0) + "." : asleep ? "" : " Aucune en retard.") });
     }
     // Declared price age (information only)
     if (!op.available) items.push(Object.assign(off("Âge des prix déclarés"), { key: "age" }));

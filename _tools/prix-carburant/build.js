@@ -240,7 +240,7 @@ for (const d of live) {
   d.S = J.stats(d.all);
   const map = {};
   for (const s of d.all) if (s.c) map[s.id] = [s.c.nom, s.c.url ? up + s.c.url : ""];
-  const ctx = { type: "dept", code: d.code, name: d.nom, de: d.de, fr: frAvg, towns: map, ...brandCtx(d.all, up) };
+  const ctx = { type: "dept", code: d.code, name: d.nom, de: d.de, towns: map, ...brandCtx(d.all, up) };
   const list = d.towns.slice().sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
   const body = `<div id="jp-live">${J.renderDept(ctx, d.all, now)}</div>
 ${cta(up)}
